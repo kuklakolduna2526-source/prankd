@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM BREACH</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #ff0000;
+    font-family: 'Courier New', monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ===== ВЕСЁЛОЕ МЕНЮ ===== */
+  #menu {
+    text-align: center;
+    z-index: 20;
+    position: relative;
+    padding: 40px 60px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #ff00cc, #3333ff, #00ffcc, #ffee00, #ff00cc);
+    background-size: 400% 400%;
+    animation: rainbowBg 6s ease infinite;
+    box-shadow: 0 0 60px rgba(255, 0, 204, 0.6), 0 0 120px rgba(0, 255, 204, 0.4);
+  }
+  @keyframes rainbowBg {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  #menu h1 {
+    font-size: 3.2rem;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+    font-family: 'Comic Sans MS', 'Courier New', cursive;
+    color: #fff;
+    text-shadow:
+      0 0 10px #fff,
+      0 0 20px #ffee00,
+      0 0 40px #ff00cc,
+      4px 4px 0 #000;
+    animation: titleBounce 1s infinite alternate ease-in-out;
+  }
+  @keyframes titleBounce {
+    from { transform: translateY(0) rotate(-1deg); }
+    to { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  #menu .subtitle {
+    font-size: 1.1rem;
+    color: #fff;
+    letter-spacing: 3px;
+    margin-bottom: 35px;
+    text-shadow: 0 0 8px #000;
+    animation: subtitleBlink 1.5s infinite;
+  }
+  @keyframes subtitleBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  #startBtn {
+    position: relative;
+    padding: 20px 70px;
+    font-size: 1.8rem;
+    font-family: 'Comic Sans MS', 'Courier New', cursive;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #fff;
+    background: linear-gradient(180deg, #ff4d4d, #cc0000);
+    border: 4px solid #fff;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow:
+      0 8px 0 #7a0000,
+      0 0 30px #ff4d4d,
+      inset 0 -6px 15px rgba(0,0,0,0.3);
+    text-shadow: 2px 2px 0 #7a0000;
+    transition: all 0.1s ease;
+    animation: btnWobble 1.2s infinite ease-in-out;
+  }
+  #startBtn:hover {
+    background: linear-gradient(180deg, #ff6666, #e60000);
+    transform: scale(1.08) rotate(-2deg);
+    box-shadow:
+      0 8px 0 #7a0000,
+      0 0 60px #ff4d4d,
+      0 0 100px #ff00cc,
+      inset 0 -6px 15px rgba(0,0,0,0.3);
+  }
+  #startBtn:active {
+    transform: scale(0.94) translateY(6px);
+    box-shadow:
+      0 2px 0 #7a0000,
+      0 0 20px #ff4d4d;
+  }
+  @keyframes btnWobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-2deg); }
+    75% { transform: rotate(2deg); }
+  }
+
+  .sparkle {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: sparkleFloat 2s infinite ease-in-out;
+    pointer-events: none;
+  }
+  .sparkle:nth-child(1) { top: -20px; left: 20%; animation-delay: 0s; }
+  .sparkle:nth-child(2) { top: -25px; right: 15%; animation-delay: 0.3s; }
+  .sparkle:nth-child(3) { bottom: -25px; left: 10%; animation-delay: 0.6s; }
+  .sparkle:nth-child(4) { bottom: -20px; right: 20%; animation-delay: 0.9s; }
+  @keyframes sparkleFloat {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0.8; }
+    50% { transform: translateY(-10px) scale(1.3) rotate(20deg); opacity: 1; }
+  }
+
+  /* ===== ОСНОВНОЙ ЭКРАН ===== */
+  #main {
+    display: none;
+  }
+
+  /* ===== РЕАЛИСТИЧНЫЙ ГЛАЗ (SVG) ===== */
+  .eye-wrap {
+    width: 360px;
+    height: 240px;
+    margin: 0 auto 30px;
+    filter: drop-shadow(0 0 25px rgba(255, 0, 0, 0.55));
+  }
+  .eye-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Движение зрачка/радужки */
+  .iris-group {
+    animation: eyeLook 6s infinite ease-in-out;
+    transform-origin: 180px 120px;
+  }
+  @keyframes eyeLook {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(16px, -8px); }
+    30% { transform: translate(-12px, 10px); }
+    45% { transform: translate(10px, 12px); }
+    60% { transform: translate(-16px, -6px); }
+    75% { transform: translate(6px, -10px); }
+  }
+
+  /* Пульсация зрачка */
+  .pupil {
+    animation: pupilPulse 3s infinite ease-in-out;
+    transform-origin: 180px 120px;
+  }
+  @keyframes pupilPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  /* Блик на роговице */
+  .glint {
+    animation: glintLook 6s infinite ease-in-out;
+    transform-origin: 180px 120px;
+  }
+  @keyframes glintLook {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(16px, -8px); }
+    30% { transform: translate(-12px, 10px); }
+    45% { transform: translate(10px, 12px); }
+    60% { transform: translate(-16px, -6px); }
+    75% { transform: translate(6px, -10px); }
+  }
+
+  /* Моргание */
+  .eyelid-top {
+    animation: blink 7s infinite ease-in-out;
+    transform-origin: 180px 20px;
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.08); }
+    98% { transform: scaleY(0.08); }
+  }
+
+  /* Лёгкое «дыхание» всего глаза */
+  .eye-wrap svg {
+    animation: eyeBreath 4s infinite ease-in-out;
+  }
+  @keyframes eyeBreath {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+  }
+
+  h1.hack-title {
+    font-size: 2.2rem;
+    letter-spacing: 6px;
+    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 40px #ff0000;
+    animation: flicker 0.15s infinite;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #ff0000;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.75; }
+  }
+
+  .bar-wrap {
+    width: 70%;
+    max-width: 600px;
+    height: 26px;
+    border: 2px solid #ff0000;
+    box-shadow: 0 0 15px #ff0000, inset 0 0 10px #ff0000;
+    background: #1a0000;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8b0000, #ff0000, #ff4d4d, #ff0000);
+    box-shadow: 0 0 20px #ff0000;
+    transition: width 0.2s linear;
+  }
+  .percent {
+    margin-top: 10px;
+    font-size: 1.4rem;
+    text-shadow: 0 0 10px #ff0000;
+    text-align: center;
+  }
+
+  .log {
+    margin: 25px auto 0;
+    width: 70%;
+    max-width: 600px;
+    height: 110px;
+    overflow: hidden;
+    font-size: 0.9rem;
+    color: #ff6666;
+    text-shadow: 0 0 5px #ff0000;
+    line-height: 1.5;
+  }
+  .log p { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .prank {
+    display: none;
+    text-align: center;
+  }
+  .prank h1 {
+    font-size: 3rem;
+    color: #ffe600;
+    text-shadow: 0 0 15px #ffe600, 0 0 30px #ffaa00;
+    animation: bounce 0.6s infinite alternate;
+  }
+  .prank p {
+    margin-top: 20px;
+    font-size: 1.4rem;
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ff88;
+  }
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+  }
+
+  .glitch {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,0,0,0.05) 0px,
+      rgba(255,0,0,0.05) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+    animation: scan 4s linear infinite;
+    z-index: 10;
+  }
+  @keyframes scan {
+    from { background-position: 0 0; }
+    to { background-position: 0 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glitch"></div>
+
+<!-- ===== ВЕСЁЛОЕ МЕНЮ ===== -->
+<div id="menu">
+  <h1>★ START GAME ★</h1>
+  <div class="subtitle">Нажми, если не боишься...</div>
+  <button id="startBtn">
+    <span class="sparkle">✨</span>
+    <span class="sparkle">⭐</span>
+    <span class="sparkle">💫</span>
+    <span class="sparkle">🌟</span>
+    ▶ ИГРАТЬ ◀
+  </button>
+</div>
+
+<!-- ===== ОСНОВНОЙ ЭКРАН ===== -->
+<div id="main">
+  <div class="eye-wrap">
+    <svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Форма глаза -->
+        <clipPath id="eyeClip">
+          <path d="M 20 120 Q 180 0 340 120 Q 180 240 20 120 Z"/>
+        </clipPath>
+
+        <!-- Склера: объёмный градиент -->
+        <radialGradient id="scleraGrad" cx="45%" cy="40%" r="65%">
+          <stop offset="0%" stop-color="#fffafa"/>
+          <stop offset="45%" stop-color="#f0e0e0"/>
+          <stop offset="75%" stop-color="#d4b8b8"/>
+          <stop offset="100%" stop-color="#8a5a5a"/>
+        </radialGradient>
+
+        <!-- Тень от века на склере -->
+        <linearGradient id="lidShadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#000" stop-opacity="0.55"/>
+          <stop offset="25%" stop-color="#000" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+        </linearGradient>
+
+        <!-- Радужка: красная, с глубиной -->
+        <radialGradient id="irisGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff3b3b"/>
+          <stop offset="25%" stop-color="#e00000"/>
+          <stop offset="55%" stop-color="#9a0000"/>
+          <stop offset="80%" stop-color="#4a0000"/>
+          <stop offset="100%" stop-color="#120000"/>
+        </radialGradient>
+
+        <!-- Зрачок -->
+        <radialGradient id="pupilGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#000"/>
+          <stop offset="70%" stop-color="#050000"/>
+          <stop offset="100%" stop-color="#1a0000"/>
+        </radialGradient>
+
+        <!-- Блик -->
+        <radialGradient id="glintGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff" stop-opacity="0.95"/>
+          <stop offset="60%" stop-color="#fff" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Верхнее веко -->
+        <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a0000"/>
+          <stop offset="60%" stop-color="#5a1010"/>
+          <stop offset="100%" stop-color="#8a2020"/>
+        </linearGradient>
+
+        <!-- Фильтр лёгкого размытия для мягкости -->
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.2"/>
+        </filter>
+        <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.5"/>
+        </filter>
+      </defs>
+
+      <!-- Глазная щель: склера -->
+      <g clip-path="url(#eyeClip)">
+        <!-- Склера -->
+        <rect x="0" y="0" width="360" height="240" fill="url(#scleraGrad)"/>
+
+        <!-- Прожилки на склере -->
+        <g opacity="0.55" filter="url(#soft)">
+          <path d="M 40 110 Q 70 90 95 105" stroke="#b00000" stroke-width="1.4" fill="none"/>
+          <path d="M 50 135 Q 80 150 110 138" stroke="#a00000" stroke-width="1.2" fill="none"/>
+          <path d="M 300 100 Q 275 85 250 98" stroke="#b00000" stroke-width="1.3" fill="none"/>
+          <path d="M 315 140 Q 285 155 260 142" stroke="#a00000" stroke-width="1.1" fill="none"/>
+          <path d="M 70 165 Q 95 175 120 168" stroke="#900000" stroke-width="1" fill="none"/>
+          <path d="M 290 170 Q 265 178 240 172" stroke="#900000" stroke-width="1" fill="none"/>
+        </g>
+
+        <!-- Тень от верхнего века -->
+        <rect x="0" y="0" width="360" height="120" fill="url(#lidShadow)"/>
+
+        <!-- Радужка + зрачок + блик (двигаются вместе) -->
+        <g class="iris-group">
+          <!-- Радужка -->
+          <circle cx="180" cy="120" r="58" fill="url(#irisGrad)"/>
+
+          <!-- Радиальные волокна радужки -->
+          <g opacity="0.5" filter="url(#soft)">
+            <circle cx="180" cy="120" r="56" fill="none"
+                    stroke="#ff5a5a" stroke-width="0.6"
+                    stroke-dasharray="1 3"/>
+            <circle cx="180" cy="120" r="48" fill="none"
+                    stroke="#ff8080" stroke-width="0.5"
+                    stroke-dasharray="0.8 4"/>
+            <circle cx="180" cy="120" r="40" fill="none"
+                    stroke="#ffb0b0" stroke-width="0.4"
+                    stroke-dasharray="0.6 5"/>
+          </g>
+
+          <!-- Тёмное кольцо по краю радужки -->
+          <circle cx="180" cy="120" r="57" fill="none"
+                  stroke="#1a0000" stroke-width="2.5" opacity="0.8"/>
+
+          <!-- Зрачок -->
+          <circle class="pupil" cx="180" cy="120" r="26" fill="url(#pupilGrad)"/>
+
+          <!-- Внутреннее кольцо вокруг зрачка -->
+          <circle cx="180" cy="120" r="27" fill="none"
+                  stroke="#3a0000" stroke-width="1.2" opacity="0.7"/>
+
+          <!-- Большой блик -->
+          <ellipse class="glint" cx="162" cy="102" rx="14" ry="10"
+                   fill="url(#glintGrad)" transform="rotate(-25 162 102)"/>
+
+          <!-- Маленький блик -->
+          <ellipse class="glint" cx="200" cy="138" rx="6" ry="4"
+                   fill="url(#glintGrad)" opacity="0.7" transform="rotate(-25 200 138)"/>
+
+          <!-- Мягкое красное свечение внутри -->
+          <circle cx="180" cy="120" r="58" fill="none"
+                  stroke="#ff0000" stroke-width="1" opacity="0.35" filter="url(#soft2)"/>
+        </g>
+      </g>
+
+      <!-- Верхнее веко (перекрывает сверху) -->
+      <path class="eyelid-top"
+            d="M 20 120 Q 180 0 340 120 Q 180 30 20 120 Z"
+            fill="url(#lidGrad)" opacity="0.95"/>
+
+      <!-- Контур века -->
+      <path d="M 20 120 Q 180 0 340 120"
+            fill="none" stroke="#1a0000" stroke-width="3" opacity="0.9"/>
+      <path d="M 20 120 Q 180 240 340 120"
+            fill="none" stroke="#2a0000" stroke-width="2.5" opacity="0.8"/>
+
+      <!-- Ресницы -->
+      <g stroke="#0a0000" stroke-width="2" stroke-linecap="round" opacity="0.9">
+        <line x1="60" y1="92" x2="52" y2="70"/>
+        <line x1="85" y1="72" x2="80" y2="48"/>
+        <line x1="115" y1="58" x2="112" y2="34"/>
+        <line x1="150" y1="48" x2="150" y2="24"/>
+        <line x1="180" y1="45" x2="180" y2="20"/>
+        <line x1="210" y1="48" x2="210" y2="24"/>
+        <line x1="245" y1="58" x2="248" y2="34"/>
+        <line x1="275" y1="72" x2="280" y2="48"/>
+        <line x1="300" y1="92" x2="308" y2="70"/>
+      </g>
+    </svg>
+  </div>
+
+  <h1 class="hack-title">ВЗЛОМ СИСТЕМЫ</h1>
+
+  <div class="bar-wrap">
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="percent" id="percent">0%</div>
+
+  <div class="log" id="log"></div>
+</div>
+
+<!-- ===== ФИНАЛ ===== -->
+<div class="prank" id="prank">
+  <h1>ЭТО ПРАНК! 😂</h1>
+  <p>Ничего не взломано. Расслабься!</p>
+</div>
+
+<script>
+/* ========== ЗВУК ========== */
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playScaryMusic() {
+  const ctx = initAudio();
+  const now = ctx.currentTime;
+
+  const drone = ctx.createOscillator();
+  drone.type = 'sawtooth';
+  drone.frequency.setValueAtTime(40, now);
+  const droneGain = ctx.createGain();
+  droneGain.gain.setValueAtTime(0.15, now);
+  drone.connect(droneGain).connect(ctx.destination);
+  drone.start();
+  drone.stop(now + 30);
+
+  const notes = [220, 233, 247, 262, 277, 294, 311, 330];
+  for (let i = 0; i < 40; i++) {
+    const t = now + i * 0.7;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.08, t + 0.05);
+    g.gain.linearRampToValueAtTime(0, t + 0.4);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.45);
+  }
+
+  const noise = ctx.createBufferSource();
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  noise.buffer = buffer;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(0.05, now);
+  noiseGain.gain.linearRampToValueAtTime(0.15, now + 1);
+  noiseGain.gain.linearRampToValueAtTime(0, now + 1.5);
+  noise.connect(noiseGain).connect(ctx.destination);
+  noise.start(now);
+}
+
+function playFunMusic() {
+  const ctx = initAudio();
+  const now = ctx.currentTime;
+  const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 523.25, 659.25,
+                  783.99, 1046.5, 1318.5, 1046.5, 783.99, 659.25, 523.25, 659.25];
+  melody.forEach((freq, i) => {
+    const t = now + i * 0.18;
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.08, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  });
+
+  for (let i = 0; i < 8; i++) {
+    const t = now + i * 0.36;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime([130.81, 146.83, 164.81, 174.61][i % 4], t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.36);
+  }
+}
+
+/* ========== ЛОГИКА ========== */
+const menuEl = document.getElementById('menu');
+const mainEl = document.getElementById('main');
+const prankEl = document.getElementById('prank');
+const startBtn = document.getElementById('startBtn');
+const bar = document.getElementById('bar');
+const percentEl = document.getElementById('percent');
+const logEl = document.getElementById('log');
+
+const messages = [
+  'Инициализация подключения...',
+  'Обход файрвола...',
+  'Расшифровка паролей...',
+  'Доступ к камере...',
+  'Кража данных...',
+  'Загрузка файлов...',
+  'Установка бэкдора...',
+  'Получение прав администратора...',
+  'Скрытие следов...',
+  'Передача данных на сервер...',
+  'Почти готово...',
+  'ВЗЛОМ ЗАВЕРШЁН'
+];
+
+let progress = 0;
+let msgIndex = 0;
+let finished = false;
+
+function addLog(text) {
+  const p = document.createElement('p');
+  p.textContent = '> ' + text;
+  logEl.appendChild(p);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function tick() {
+  if (finished) return;
+
+  progress += Math.random() * 4 + 1;
+  if (progress >= 100) progress = 100;
+
+  bar.style.width = progress + '%';
+  percentEl.textContent = Math.floor(progress) + '%';
+
+  const targetMsg = Math.floor((progress / 100) * messages.length);
+  while (msgIndex < targetMsg && msgIndex < messages.length) {
+    addLog(messages[msgIndex]);
+    msgIndex++;
+  }
+
+  if (progress < 100) {
+    setTimeout(tick, 150 + Math.random() * 250);
+  } else {
+    finished = true;
+    addLog('ВЗЛОМ ЗАВЕРШЁН');
+    setTimeout(() => {
+      mainEl.style.display = 'none';
+      prankEl.style.display = 'block';
+      playFunMusic();
+    }, 800);
+  }
+}
+
+startBtn.addEventListener('click', () => {
+  initAudio();
+  playScaryMusic();
+
+  menuEl.style.display = 'none';
+  mainEl.style.display = 'block';
+
+  setTimeout(() => {
+    addLog('Система скомпрометирована...');
+    tick();
+  }, 500);
+});
+</script>
+</body>
+</html>
